@@ -254,7 +254,8 @@ var likes=LS('likes',{}),favs=LS('favs',{});
 (function(){var cl=0;Object.keys(likes).forEach(function(k){if(k[0]==='Q'){delete likes[k];cl=1;}});Object.keys(favs).forEach(function(k){if(k[0]==='Q'){delete favs[k];cl=1;}});if(cl){SLS('likes',likes);SLS('favs',favs);}})();
 function likeOn(k){return !!likes[k];}
 function favOn(k){return !!favs[k];}
-var SHARE_DB=''; /* адрес Firebase Realtime Database, например https://znamenie-xxxxx-default-rtdb.firebaseio.com */
+var SHARE_DB='const SHARE_DB = "https://znamenie-af4c5-default-rtdb.firebaseio.com";
+'; /* адрес Firebase Realtime Database, например https://znamenie-xxxxx-default-rtdb.firebaseio.com */
 var LKC=LS('lkc',{}),LKP={};
 function dbUrl(k){return SHARE_DB.replace(/\/+$/,'')+'/likes/'+k+'.json';}
 function lkCount(k){var n=+LKC[k];if(!isFinite(n))n=0;if(likeOn(k))n=Math.max(n,1);return n;}
