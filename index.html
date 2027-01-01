@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Знамение</title>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="color-scheme" content="light dark"><meta name="theme-color" content="#0e1220" id="theme-color-meta"><title>Знамение</title><meta property="og:title" content="Знамение — стих дня"><meta property="og:description" content="Библия и Коран, стих дня, работает офлайн"><meta property="og:image" content="https://koohs1.github.io/znamenie/icon-512.png"><meta property="og:url" content="https://koohs1.github.io/znamenie/"><meta name="twitter:card" content="summary">
 <style>
 :root{--bg:#0e1220;--card:#1a2035;--card2:#232b49;--text:#f2ead8;--muted:#9aa3c0;--gold:#d4af37;--line:#2c3554;--heart:#ff5a6a;--sheet:#1a2035}
 body.light{--bg:#f7f3ea;--card:#ffffff;--card2:#efe9da;--text:#2a2620;--muted:#6b6455;--gold:#a8842c;--line:#e3dcc9;--heart:#d33;--sheet:#ffffff}
@@ -57,9 +57,9 @@ main{position:fixed;top:56px;bottom:calc(60px + env(safe-area-inset-bottom));lef
 .slide .txt.sm{font-size:16px;line-height:1.45}
 .slide .txt.xs{font-size:13.5px;line-height:1.4}
 .slide .txt::-webkit-scrollbar{display:none}
-.slide .acts{display:flex;gap:8px;margin-top:14px}
+.slide .acts{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap;justify-content:center}
 .abtn{display:flex;align-items:center;gap:5px;padding:6px 10px;border-radius:16px;background:var(--card);border:1px solid var(--line);font-size:12px;color:var(--muted)}
-.abtn svg{width:14px;height:14px;flex:none}
+.abtn svg{width:13px;height:13px;flex:none;overflow:visible}
 .abtn.on{color:var(--heart);border-color:var(--heart)}
 .abtn.on.fav{color:var(--gold);border-color:var(--gold)}
 .qcard{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;max-width:640px;width:100%}
@@ -193,7 +193,7 @@ window.BIBLE_SLAV = window.BIBLE_SLAV || window.BIBLESLAV;
 </script>
 <script>
 "use strict";
-var APP_URL=''; // если приложение выложено в интернет — впишите адрес страницы: тогда «Поделиться» даст ссылку прямо на цитату
+var APP_URL='https://koohs1.github.io/znamenie';
 var APP_DL='https://github.com/koohs1/znamenie/releases/latest';  // ссылка на скачивание приложения (APK, сайт) — используется, если APP_URL пустой
 var HAS=(typeof window.BIBLE_SYN!=='undefined')&&(typeof window.BIBLE_SLAV!=='undefined');
 function $(i){return document.getElementById(i);}
@@ -254,7 +254,7 @@ var likes=LS('likes',{}),favs=LS('favs',{});
 (function(){var cl=0;Object.keys(likes).forEach(function(k){if(k[0]==='Q'){delete likes[k];cl=1;}});Object.keys(favs).forEach(function(k){if(k[0]==='Q'){delete favs[k];cl=1;}});if(cl){SLS('likes',likes);SLS('favs',favs);}})();
 function likeOn(k){return !!likes[k];}
 function favOn(k){return !!favs[k];}
-var SHARE_DB='https://znamenie-af4c5-default-rtdb.firebaseio.com'; /* адрес Firebase Realtime Database, например https://znamenie-xxxxx-default-rtdb.firebaseio.com */
+var SHARE_DB='https://znamenie-af4c5-default-rtdb.firebaseio.com';
 var LKC=LS('lkc',{}),LKP={};
 function dbUrl(k){return SHARE_DB.replace(/\/+$/,'')+'/likes/'+k+'.json';}
 function lkCount(k){var n=+LKC[k];if(!isFinite(n))n=0;if(likeOn(k))n=Math.max(n,1);return n;}
@@ -265,7 +265,12 @@ function lkInc(k,d){if(!SHARE_DB)return;var u=dbUrl(k);
  fetch(u).then(function(r){return r.ok?r.json():null;}).then(step).catch(function(){step(null);}).then(lkShow);}
 function lkPull(k){if(!SHARE_DB)return;if(LKP[k])return;LKP[k]=1;
  fetch(dbUrl(k)).then(function(r){return r.ok?r.json():null;}).then(function(v){if(typeof v==='number'&&v>0){LKC[k]=v;SLS('lkc',LKC);lkShow();}}).catch(function(){});}
-function likeToggle(k){if(likes[k]){delete likes[k];toast('Лайк снят');}else{likes[k]=Date.now();toast('Лайк поставлен');}SLS('likes',likes);syncBtns();renderLikes();renderFavs();}
+function lkLoadAll(){if(!SHARE_DB)return;
+ fetch(SHARE_DB.replace(/\/+$/,'')+'/likes.json').then(function(r){return r.ok?r.json():null;}).then(function(o){
+  if(o&&typeof o==='object'){Object.keys(o).forEach(function(k){if(typeof o[k]==='number'&&o[k]>0){LKC[k]=o[k];LKP[k]=1;}});SLS('lkc',LKC);lkShow();}}).catch(function(){});}
+lkLoadAll();setInterval(lkLoadAll,20000);
+document.addEventListener('visibilitychange',function(){if(!document.hidden)lkLoadAll();});
+function likeToggle(k){if(likes[k]){delete likes[k];toast('Лайк снят');lkInc(k,-1);}else{likes[k]=Date.now();toast('Лайк поставлен');lkInc(k,1);}SLS('likes',likes);syncBtns();renderLikes();renderFavs();lkShow();}
 function favToggle(k){if(favs[k]){delete favs[k];toast('Убрано из избранного');}else{favs[k]=Date.now();toast('В избранное');}SLS('favs',favs);syncBtns();renderLikes();renderFavs();}
 function syncBtns(){qa('.abtn.like[data-k]',function(b){var on=likeOn(b.dataset.k);b.classList.toggle('on',on);b.querySelector('span').textContent=on?'Лайкнуто':'Лайк';});
  qa('.abtn.fav[data-k]',function(b){var on=favOn(b.dataset.k);b.classList.toggle('on',on);b.querySelector('span').textContent='В избранное';});
@@ -291,7 +296,7 @@ function copyText(t,msg){var ok=false;var ta=document.createElement('textarea');
  if(!ok&&navigator.clipboard)navigator.clipboard.writeText(t).then(function(){toast(msg);},function(){toast('Не удалось скопировать');});
  else toast(ok?msg:'Не удалось скопировать');}
 /* тема */
-function setTheme(l){document.body.classList.toggle('light',l);SLS('theme',l?'light':'dark');
+function setTheme(l){document.body.classList.toggle('light',l);SLS('theme',l?'light':'dark');var tcm=$('theme-color-meta');if(tcm)tcm.content=l?'#f7f3ea':'#0e1220';
  $('theme-ico').innerHTML=l?'<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>':'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>';}
 $('theme-btn').onclick=function(){setTheme(!document.body.classList.contains('light'));};
 /* таббар */
@@ -355,15 +360,16 @@ function appendMore(n){var keys=dayKeys(TODAY_SRC,n,feedPos);feedPos+=keys.lengt
 feedEl.addEventListener('scroll',function(){var ch=feedEl.clientHeight||1;var idx=Math.round(feedEl.scrollTop/ch);
  if(idx!==lastIdx){lastIdx=idx;feedIdx=idx;var h=$('feed-hint');if(h&&h.style.opacity!=='0'){h.style.opacity=0;SLS('hinted',1);}
   if(idx>=feedRefs.length-2)appendMore(6);}});
-/* страховка свайпа вниз: если жест не сдвинул ленту, перелистываем сами */
-(function(){var gy=null,gx=null;
- document.addEventListener('touchstart',function(e){if(e.touches.length!==1)return;gy=e.touches[0].clientY;gx=e.touches[0].clientX;},{passive:true});
+/* страховка свайпа: гасим обновление страницы, если жест не сдвинул ленту */
+(function(){var gy=null,gx=null,glock=false;
+ document.addEventListener('touchstart',function(e){if(e.touches.length!==1){glock=true;return;}gy=e.touches[0].clientY;gx=e.touches[0].clientX;glock=false;},{passive:true});
+ document.addEventListener('touchend',function(){gy=null;glock=false;},{passive:true});
  document.addEventListener('touchmove',function(e){
   if(gy===null||!feedEl)return;
   var inFeed=(e.target&&e.target.closest&&e.target.closest('#feed'))||feedEl.contains(e.target);
   if(!inFeed)return;
   var dy=e.touches[0].clientY-gy,dx=e.touches[0].clientX-gx;
-  if(feedEl.scrollTop<=0&&dy>8&&Math.abs(dy)>Math.abs(dx)){try{e.preventDefault();}catch(x){}}
+  if(glock||(feedEl.scrollTop<=0&&dy>2&&Math.abs(dy)>=Math.abs(dx))){glock=true;try{e.preventDefault();}catch(x){}}
  },{passive:false});
 })();
 (function(){var sy=null,s0=0,t0=0;
