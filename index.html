@@ -121,6 +121,8 @@ main{position:fixed;top:56px;bottom:calc(60px + env(safe-area-inset-bottom));lef
 h2{font-size:20px;margin:6px 0 14px}
 .about p{color:var(--muted)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+.shb{display:block;width:100%;margin-top:8px;padding:12px;border:1px solid rgba(128,128,128,.35);border-radius:12px;background:rgba(255,255,255,.04);text-align:left;font:inherit;color:inherit;cursor:pointer}
+.shb:hover{background:rgba(255,255,255,.08)}
 </style></head><body>
 <header>
   <button id="brand" title="На главную">Знамение</button>
@@ -169,6 +171,24 @@ h2{font-size:20px;margin:6px 0 14px}
   </div>
   <div class="pbtns"><button id="lace-close">Закрыть</button></div>
 </div>
+<div id="don-overlay" class="overlay hidden"></div>
+<div id="don-modal" class="sheet hidden"><h3>Поддержать проект</h3>
+ <p style="margin:10px 0 2px;color:var(--muted)">Перевод на карту</p>
+ <div style="margin:10px 0;padding:16px;border-radius:14px;background:linear-gradient(135deg,#8a6d1d,#d4a73c);color:#1a1206;text-align:center">
+  <div style="font-size:13px;opacity:.85">Получатель: Сергей Иванович С.</div>
+  <div id="don-num" style="font-size:20px;letter-spacing:1px;margin-top:8px;font-weight:700">2202 2092 9536 9945</div>
+ </div>
+ <div class="pbtns"><button id="don-copy" class="gold" style="flex:1">Скопировать номер карты</button></div>
+ <div class="pbtns"><button id="don-close" style="flex:1">Закрыть</button></div>
+</div>
+<div id="sh-overlay" class="overlay hidden"></div>
+<div id="sh-modal" class="sheet hidden"><h3>Поделиться</h3>
+ <button id="sh-tg" class="shb">Telegram</button>
+ <button id="sh-wa" class="shb">WhatsApp</button>
+ <button id="sh-vk" class="shb">ВКонтакте</button>
+ <button id="sh-cp" class="shb">Скопировать текст</button>
+ <div class="pbtns"><button id="sh-close" style="flex:1">Закрыть</button></div>
+</div>
 <div id="awd-overlay" class="hidden"><div id="awd-card"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M6 3h12v6a6 6 0 0 1-12 0z"/><path d="M6 5H3v2a4 4 0 0 0 4 3M18 5h3v2a4 4 0 0 1-4 3"/></svg><div id="awd-title"></div><div id="awd-sub"></div><button id="awd-ok" class="bigbtn">Отлично</button></div></div>
 <div id="toast"></div>
 <script>
@@ -180,7 +200,7 @@ window.BIBLE_SLAV = window.BIBLE_SLAV || window.BIBLESLAV;
 <script>
 "use strict";
 var APP_URL=''; // если приложение выложено в интернет — впишите адрес страницы: тогда «Поделиться» даст ссылку прямо на цитату
-var APP_DL='';  // ссылка на скачивание приложения (APK, сайт) — используется, если APP_URL пустой
+var APP_DL='https://github.com/koohs1/znamenie/releases/latest';  // ссылка на скачивание приложения (APK, сайт) — используется, если APP_URL пустой
 var HAS=(typeof window.BIBLE_SYN!=='undefined')&&(typeof window.BIBLE_SLAV!=='undefined');
 function $(i){return document.getElementById(i);}
 function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
@@ -248,9 +268,29 @@ function syncBtns(){qa('.abtn.like[data-k]',function(b){var on=likeOn(b.dataset.
 function share(k){var v=getVerse(k),t=v.title+'\n\n'+v.text+'\n\n— Знамение';
  if(APP_URL){var lnk=APP_URL+(APP_URL.charAt(APP_URL.length-1)==='/'?'':'/')+'#r='+encodeURIComponent(k);t+='\nЦитата: '+lnk;}
  else if(APP_DL){t+='\nСкачать приложение: '+APP_DL;}
- if(navigator.share){navigator.share({title:'Знамение',text:t}).catch(function(){});}
- else if(navigator.clipboard){navigator.clipboard.writeText(t).then(function(){toast('Скопировано в буфер');},function(){toast('Не удалось скопировать');});}
- else toast('Поделиться недоступно');}
+ doShare(t);}
+function doShare(t){
+ if(navigator.share){navigator.share({title:'Знамение',text:t}).catch(function(){});return;}
+ openShareSheet(t);}
+function closeSh(){$('sh-overlay').classList.add('hidden');$('sh-modal').classList.add('hidden');}
+function openShareSheet(t){
+ $('sh-tg').onclick=function(){window.open('https://t.me/share/url?url='+encodeURIComponent(APP_DL||location.href)+'&text='+encodeURIComponent(t),'_blank');closeSh();};
+ $('sh-wa').onclick=function(){window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank');closeSh();};
+ $('sh-vk').onclick=function(){window.open('https://vk.com/share.php?url='+encodeURIComponent(APP_DL||location.href)+'&title='+encodeURIComponent('Знамение'),'_blank');closeSh();};
+ $('sh-cp').onclick=function(){copyText(t);closeSh();};
+ $('sh-overlay').onclick=closeSh;$('sh-close').onclick=closeSh;
+ $('sh-overlay').classList.remove('hidden');$('sh-modal').classList.remove('hidden');}
+function copyText(t){
+ if(navigator.clipboard){navigator.clipboard.writeText(t).then(function(){toast('Скопировано в буфер');},function(){fallbackCopy(t);});}
+ else fallbackCopy(t);}
+function fallbackCopy(t){
+ try{var ta=document.createElement('textarea');ta.value=t;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();document.execCommand('copy');document.body.removeChild(ta);toast('Скопировано в буфер');}catch(e){toast('Не удалось скопировать');}}
+/* поддержать проект */
+function closeDon(){$('don-overlay').classList.add('hidden');$('don-modal').classList.add('hidden');}
+function openDonate(){closeLace();$('don-overlay').classList.remove('hidden');$('don-modal').classList.remove('hidden');}
+$('btn-donate').addEventListener('click',function(e){e.preventDefault();openDonate();});
+$('don-overlay').onclick=closeDon;$('don-close').onclick=closeDon;
+$('don-copy').onclick=function(){copyText($('don-num').textContent.replace(/\s+/g,' '));};
 /* тема */
 function setTheme(l){document.body.classList.toggle('light',l);SLS('theme',l?'light':'dark');
  $('theme-ico').innerHTML=l?'<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>':'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>';}
@@ -298,11 +338,11 @@ function slide0(){var d=document.createElement('div');d.className='slide';d.id='
  var k=qodKey(),v=getVerse(k);
  d.innerHTML='<div style="width:100%"><div class="greet">'+greeting()+'</div><div class="streak">Дней подряд: '+streakN()+'</div>'+
  '<div class="qcard"><div class="ref" id="qod-ref">'+esc(v.title)+'</div><div class="txt" id="qod-txt"></div>'+
- '<div class="qbtns">'+
+ '<div class="qbtns"><button class="abtn" id="q-cont">Продолжить чтение</button>'+
  '<button class="bigbtn" id="q-go-st">Перейти к стиху</button></div></div></div>';
  var qt=d.querySelector('#qod-txt');qt.textContent=v.text;fitTxt(qt,v.text.length);
  bindTap(qt,k);bindTap(d.querySelector('#qod-ref'),k);
- 
+ d.querySelector('#q-cont').onclick=contRead;
  d.querySelector('#q-go-st').onclick=function(){var p=k.split(':');openChapter(+p[1],+p[2],+p[3],false,TODAY_SRC<2?TODAY_SRC:+p[0].slice(1));go('read');};
  return d;}
 var feedPos=0;
@@ -491,7 +531,8 @@ function closeLace(){$('lace-overlay').classList.add('hidden');$('lace-modal').c
 $('lace-overlay').onclick=closeLace;$('lace-close').onclick=closeLace;
 $('ad-btn').onclick=function(){var t=new Date(),d=t.getFullYear()+'-'+(t.getMonth()+1)+'-'+t.getDate(),s=LS('streak',{d:d,n:1});s.n++;s.d=d;SLS('streak',s);closeLace();toast('Дней подряд: '+s.n);};
 $('inv-btn').onclick=function(){var t='Читай Библию в приложении «Знамение»';
- if(navigator.share)navigator.share({title:'Знамение',text:t}).catch(function(){});else if(navigator.clipboard)navigator.clipboard.writeText(t).then(function(){toast('Скопировано');});};
+ if(APP_DL){t+='\n— Знамение\nСкачать приложение: '+APP_DL;}
+ doShare(t);};
 /* старт */
 renderTpick();
 setTheme(LS('theme','dark')==='light');
