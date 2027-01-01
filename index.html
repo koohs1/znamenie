@@ -302,7 +302,7 @@ $('theme-btn').onclick=function(){setTheme(!document.body.classList.contains('li
 /* таббар */
 var TABS=[['today','Сегодня',ICR],['read','Чтение',IB],['likes','Лайки',ISH],['fav','Избранное',ISST],['about','О прил.',IINF]];
 var tb=$('tabbar');
-TABS.forEach(function(t){var b=document.createElement('button');b.dataset.page=t[0];b.innerHTML=t[2]+'<span>'+t[1]+'</span>';b.onclick=function(){go(t[0]);};tb.appendChild(b);});
+TABS.forEach(function(t){var b=document.createElement('button');b.dataset.page=t[0];b.innerHTML=t[2]+'<span>'+t[1]+'</span>';b.onclick=function(){if(t[0]==='today'&&CUR==='today'){location.reload();return;}go(t[0]);};tb.appendChild(b);});
 var CUR='today';
 function go(p){CUR=p;qa('#tabbar button',function(b){b.classList.toggle('on',b.dataset.page===p);});
  qa('.page',function(pg){pg.classList.remove('active');});$('page-'+p).classList.add('active');
