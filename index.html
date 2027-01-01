@@ -298,11 +298,11 @@ function slide0(){var d=document.createElement('div');d.className='slide';d.id='
  var k=qodKey(),v=getVerse(k);
  d.innerHTML='<div style="width:100%"><div class="greet">'+greeting()+'</div><div class="streak">Дней подряд: '+streakN()+'</div>'+
  '<div class="qcard"><div class="ref" id="qod-ref">'+esc(v.title)+'</div><div class="txt" id="qod-txt"></div>'+
- '<div class="qbtns"><button class="abtn" id="q-cont">Продолжить чтение</button>'+
+ '<div class="qbtns">'+
  '<button class="bigbtn" id="q-go-st">Перейти к стиху</button></div></div></div>';
  var qt=d.querySelector('#qod-txt');qt.textContent=v.text;fitTxt(qt,v.text.length);
  bindTap(qt,k);bindTap(d.querySelector('#qod-ref'),k);
- d.querySelector('#q-cont').onclick=contRead;
+ 
  d.querySelector('#q-go-st').onclick=function(){var p=k.split(':');openChapter(+p[1],+p[2],+p[3],false,TODAY_SRC<2?TODAY_SRC:+p[0].slice(1));go('read');};
  return d;}
 var feedPos=0;
